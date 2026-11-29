@@ -146,12 +146,14 @@ function Listings({ doctors = false }) {
 export const Doctors = () => <Listings doctors />
 export const Jobs = () => <Listings />
 
-const schema = z.object({
-  name: z.string().min(2, 'Please enter your name'),
-  email: z.string().email('Enter a valid email'),
-  phone: z.string().min(8, 'Enter a valid phone number'),
-  message: z.string().min(10, 'Tell us a little more'),
-})
+const schema = z
+  .object({
+    name: z.string().min(2, 'Please enter your name'),
+    email: z.string().email('Enter a valid email'),
+    phone: z.string().min(8, 'Enter a valid phone number'),
+    message: z.string().min(10, 'Tell us a little more'),
+  })
+  .passthrough()
 
 export function JobDetails() {
   const { jobId } = useParams()
@@ -191,9 +193,12 @@ export function JobDetails() {
       noticePeriod: 'To discuss',
       cvAvailable: 'Yes',
       message: `[Role: ${job.title} - ${job.location}] ${values.message}`,
+      website: values.website,
     })
     if (result.status === 'ok') {
       setSubmitState({ ok: true })
+    } else if (result.status === 'error') {
+      setSubmitState({ error: result.message, waUrl: result.waUrl })
     } else {
       setSubmitState({ fallback: true, waUrl: result.waUrl, mailUrl: result.mailUrl })
     }
@@ -286,6 +291,13 @@ export function JobDetails() {
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} className="mt-6 grid gap-4" noValidate>
+                <input
+                  aria-hidden="true"
+                  tabIndex="-1"
+                  autoComplete="off"
+                  className="absolute left-[-9999px]"
+                  {...register('website')}
+                />
                 <FormField label="Full name" error={errors.name} {...register('name')} />
                 <FormField label="Email" type="email" error={errors.email} {...register('email')} />
                 <FormField label="Mobile number" type="tel" error={errors.phone} {...register('phone')} />
@@ -302,6 +314,11 @@ export function JobDetails() {
                     </span>
                   )}
                 </label>
+                {submitState?.error && (
+                  <div role="alert" className="rounded-xl border-l-4 border-red-700 bg-red-50 p-3 text-xs text-red-800">
+                    {submitState.error}
+                  </div>
+                )}
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? (
                     <>
@@ -346,9 +363,12 @@ export function Hospitals() {
       revenueShare: 'To discuss',
       food: 'To discuss',
       message: values.message,
+      website: values.website,
     })
     if (result.status === 'ok') {
       setSubmitState({ ok: true })
+    } else if (result.status === 'error') {
+      setSubmitState({ error: result.message, waUrl: result.waUrl })
     } else {
       setSubmitState({ fallback: true, waUrl: result.waUrl, mailUrl: result.mailUrl })
     }
@@ -483,6 +503,13 @@ export function Hospitals() {
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
+                <input
+                  aria-hidden="true"
+                  tabIndex="-1"
+                  autoComplete="off"
+                  className="absolute left-[-9999px]"
+                  {...register('website')}
+                />
                 <FormField label="Your name" error={errors.name} {...register('name')} />
                 <FormField label="Work email" type="email" error={errors.email} {...register('email')} />
                 <FormField label="Phone number" type="tel" error={errors.phone} {...register('phone')} />
@@ -504,6 +531,11 @@ export function Hospitals() {
                     </span>
                   )}
                 </label>
+                {submitState?.error && (
+                  <div role="alert" className="rounded-xl border-l-4 border-red-700 bg-red-50 p-3 text-xs text-red-800">
+                    {submitState.error}
+                  </div>
+                )}
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? 'Sending...' : 'Send hiring enquiry'}
                 </Button>

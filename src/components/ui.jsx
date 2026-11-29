@@ -1,3 +1,4 @@
+import { forwardRef } from 'react'
 import { Link } from 'react-router-dom'
 
 export const Container = ({ children, className = '' }) => (
@@ -82,20 +83,22 @@ export const SectionHeading = ({ eyebrow, title, copy, center = false, light = f
   </div>
 )
 
-export const FormField = ({ label, error, ...props }) => (
+export const FormField = forwardRef(({ label, error, ...props }, ref) => (
   <label className="block text-sm font-semibold text-ink">
     <span className="mb-2 block">{label}</span>
-    <input className="field" {...props} />
+    <input ref={ref} className="field" {...props} />
     {error && <span className="mt-1.5 block text-xs font-medium text-red-700">{error.message}</span>}
   </label>
-)
+))
+FormField.displayName = 'FormField'
 
-export const SelectField = ({ label, error, children, ...props }) => (
+export const SelectField = forwardRef(({ label, error, children, ...props }, ref) => (
   <label className="block text-sm font-semibold text-ink">
     <span className="mb-2 block">{label}</span>
-    <select className="field" {...props}>
+    <select ref={ref} className="field" {...props}>
       {children}
     </select>
     {error && <span className="mt-1.5 block text-xs font-medium text-red-700">{error.message}</span>}
   </label>
-)
+))
+SelectField.displayName = 'SelectField'

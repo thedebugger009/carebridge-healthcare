@@ -23,23 +23,27 @@ import {
   SelectField,
 } from '../components/ui'
 
-const hospitalSchema = z.object({
-  intent: z.string().min(1, 'Choose lease or sale'),
-  city: z.string().min(2, 'Enter a city'),
-  name: z.string().min(2, 'Enter your name'),
-  email: z.string().email('Enter a valid email'),
-  phone: z.string().min(8, 'Enter a valid phone number'),
-})
+const hospitalSchema = z
+  .object({
+    intent: z.string().min(1, 'Choose lease or sale'),
+    city: z.string().min(2, 'Enter a city'),
+    name: z.string().min(2, 'Enter your name'),
+    email: z.string().email('Enter a valid email'),
+    phone: z.string().min(8, 'Enter a valid phone number'),
+  })
+  .passthrough()
 
-const equipmentSchema = z.object({
-  side: z.string().min(1, 'Choose buyer or seller'),
-  category: z.string().min(1, 'Choose a category'),
-  name: z.string().min(2, 'Enter equipment name'),
-  condition: z.string().min(1, 'Choose condition'),
-  city: z.string().min(2, 'Enter a city'),
-  contact: z.string().min(2, 'Enter your name'),
-  email: z.string().email('Enter a valid email'),
-})
+const equipmentSchema = z
+  .object({
+    side: z.string().min(1, 'Choose buyer or seller'),
+    category: z.string().min(1, 'Choose a category'),
+    name: z.string().min(2, 'Enter equipment name'),
+    condition: z.string().min(1, 'Choose condition'),
+    city: z.string().min(2, 'Enter a city'),
+    contact: z.string().min(2, 'Enter your name'),
+    email: z.string().email('Enter a valid email'),
+  })
+  .passthrough()
 
 const Section = ({ title, children, optional = true }) => (
   <fieldset className="border-t border-line pt-7">
@@ -107,9 +111,12 @@ export function HospitalLeaseSale() {
       expectedValue: v.value || '',
       empanelments: v.empanelments || '',
       media: v.media || 'Not available',
+      website: v.website,
     })
     if (result.status === 'ok') {
       setSubmitState({ ok: true })
+    } else if (result.status === 'error') {
+      setSubmitState({ error: result.message, waUrl: result.waUrl })
     } else {
       setSubmitState({ fallback: true, waUrl: result.waUrl, mailUrl: result.mailUrl })
     }
@@ -186,7 +193,7 @@ export function HospitalLeaseSale() {
                     Send via WhatsApp
                   </Button>
                   <Button
-                    href="mailto:meditalplacement@gmail.com?subject=Confidential%20Hospital%20Lease%20%2F%20Sale%20Enquiry"
+                    href={submitState.mailUrl || 'mailto:meditalplacement@gmail.com?subject=Confidential%20Hospital%20Lease%20%2F%20Sale%20Enquiry'}
                     variant="outline"
                   >
                     Email meditalplacement@gmail.com
@@ -196,6 +203,13 @@ export function HospitalLeaseSale() {
             ) : (
               <Card className="mt-8 p-6 sm:p-8">
                 <form className="grid gap-8" onSubmit={handleSubmit(onSubmit)} noValidate>
+                  <input
+                    aria-hidden="true"
+                    tabIndex="-1"
+                    autoComplete="off"
+                    className="absolute left-[-9999px]"
+                    {...register('website')}
+                  />
                   <Section title="Your intention" optional={false}>
                     <SelectField label="I would like to" error={errors.intent} {...register('intent')}>
                       <option value="">Choose an option</option>
@@ -287,6 +301,12 @@ export function HospitalLeaseSale() {
                     <FormField label="Phone" type="tel" error={errors.phone} {...register('phone')} />
                   </Section>
 
+                  {submitState?.error && (
+                    <div role="alert" className="rounded-xl border-l-4 border-red-700 bg-red-50 p-4 text-sm text-red-800">
+                      {submitState.error}
+                    </div>
+                  )}
+
                   <Button type="submit" disabled={isSubmitting} className="justify-self-start">
                     {isSubmitting ? (
                       <>
@@ -359,9 +379,12 @@ export function MedicalEquipment() {
       city: v.city,
       priceRange: v.price || 'To discuss',
       details: v.notes || '',
+      website: v.website,
     })
     if (result.status === 'ok') {
       setSubmitState({ ok: true })
+    } else if (result.status === 'error') {
+      setSubmitState({ error: result.message, waUrl: result.waUrl })
     } else {
       setSubmitState({ fallback: true, waUrl: result.waUrl, mailUrl: result.mailUrl })
     }
@@ -453,7 +476,7 @@ export function MedicalEquipment() {
                     Send via WhatsApp
                   </Button>
                   <Button
-                    href="mailto:meditalplacement@gmail.com?subject=Medical%20Equipment%20Enquiry"
+                    href={submitState.mailUrl || 'mailto:meditalplacement@gmail.com?subject=Medical%20Equipment%20Enquiry'}
                     variant="outline"
                   >
                     Email meditalplacement@gmail.com
@@ -462,6 +485,13 @@ export function MedicalEquipment() {
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5" noValidate>
+                <input
+                  aria-hidden="true"
+                  tabIndex="-1"
+                  autoComplete="off"
+                  className="absolute left-[-9999px]"
+                  {...register('website')}
+                />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <SelectField label="I am a" error={errors.side} {...register('side')}>
                     <option value="">Choose buyer or seller</option>
@@ -523,6 +553,12 @@ export function MedicalEquipment() {
                   <span className="mb-2 block">Additional notes</span>
                   <textarea className="field min-h-24" {...register('notes')} />
                 </label>
+
+                {submitState?.error && (
+                  <div role="alert" className="rounded-xl border-l-4 border-red-700 bg-red-50 p-4 text-sm text-red-800">
+                    {submitState.error}
+                  </div>
+                )}
 
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? 'Sending...' : 'Send equipment enquiry'}
