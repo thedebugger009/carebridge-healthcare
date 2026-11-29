@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { jobs, locations, specialties } from '../data/jobs'
 import { JobCard, JobFilters } from '../components/jobs'
+import { submitEnquiry } from '../lib/enquiry'
 import {
   Badge,
   Button,
@@ -48,10 +49,6 @@ function filtered(list, f) {
       (!f.experience || years >= Number(f.experience))
     )
   })
-}
-
-function buildWhatsAppUrl(text) {
-  return `https://wa.me/919166660755?text=${encodeURIComponent(text)}`
 }
 
 function Listings({ doctors = false }) {
@@ -163,7 +160,6 @@ export function JobDetails() {
   const {
     register,
     handleSubmit,
-    getValues,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) })
 
@@ -183,35 +179,23 @@ export function JobDetails() {
 
   const onSubmit = async (values) => {
     setSubmitState(null)
-    try {
-      const response = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'doctor',
-          name: values.name,
-          email: values.email,
-          phone: values.phone,
-          qualification: job.qualification || 'Doctor / Specialist',
-          specialty: job.specialty,
-          experience: job.experience,
-          city: job.location,
-          preferredLocation: job.location,
-          noticePeriod: 'To discuss',
-          cvAvailable: 'Yes',
-          message: `[Role: ${job.title} - ${job.location}] ${values.message}`,
-        }),
-      })
-      if (!response.ok) throw new Error('fallback')
+    const result = await submitEnquiry('doctor', {
+      name: values.name,
+      email: values.email,
+      phone: values.phone,
+      qualification: job.qualification || 'Doctor / Specialist',
+      specialty: job.specialty,
+      experience: job.experience,
+      city: job.location,
+      preferredLocation: job.location,
+      noticePeriod: 'To discuss',
+      cvAvailable: 'Yes',
+      message: `[Role: ${job.title} - ${job.location}] ${values.message}`,
+    })
+    if (result.status === 'ok') {
       setSubmitState({ ok: true })
-    } catch {
-      const v = getValues()
-      setSubmitState({
-        fallback: true,
-        waUrl: buildWhatsAppUrl(
-          `Hello Medital Placement, I am enquiring about ${job.title} (${job.location}). Name: ${v.name}, Phone: ${v.phone}, Email: ${v.email}. Message: ${v.message}`
-        ),
-      })
+    } else {
+      setSubmitState({ fallback: true, waUrl: result.waUrl, mailUrl: result.mailUrl })
     }
   }
 
@@ -342,43 +326,31 @@ export function Hospitals() {
   const {
     register,
     handleSubmit,
-    getValues,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) })
 
   const onSubmit = async (values) => {
     setSubmitState(null)
-    try {
-      const response = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'hospital',
-          name: values.name,
-          email: values.email,
-          phone: values.phone,
-          hospitalName: 'Hospital Enquiry',
-          city: 'India',
-          specialty: values.need || 'Doctor recruitment',
-          doctorCount: 1,
-          role: values.need || 'Doctor recruitment',
-          joiningDate: new Date().toISOString().slice(0, 10),
-          salaryRange: 'To discuss',
-          accommodation: 'To discuss',
-          revenueShare: 'To discuss',
-          food: 'To discuss',
-        }),
-      })
-      if (!response.ok) throw new Error('fallback')
+    const result = await submitEnquiry('hospital', {
+      name: values.name,
+      email: values.email,
+      phone: values.phone,
+      hospitalName: 'Hospital Enquiry',
+      city: 'India',
+      specialty: values.need || 'Doctor recruitment',
+      doctorCount: 1,
+      role: values.need || 'Doctor recruitment',
+      joiningDate: new Date().toISOString().slice(0, 10),
+      salaryRange: 'To discuss',
+      accommodation: 'To discuss',
+      revenueShare: 'To discuss',
+      food: 'To discuss',
+      message: values.message,
+    })
+    if (result.status === 'ok') {
       setSubmitState({ ok: true })
-    } catch {
-      const v = getValues()
-      setSubmitState({
-        fallback: true,
-        waUrl: buildWhatsAppUrl(
-          `Hello Medital Placement, hospital hiring enquiry from ${v.name} (${v.phone}, ${v.email}). Need: ${v.need || 'Doctor recruitment'}. Details: ${v.message}`
-        ),
-      })
+    } else {
+      setSubmitState({ fallback: true, waUrl: result.waUrl, mailUrl: result.mailUrl })
     }
   }
 

@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Upload,
 } from 'lucide-react'
+import { submitEnquiry } from '../lib/enquiry'
 import {
   Badge,
   Button,
@@ -54,17 +55,12 @@ const Section = ({ title, children, optional = true }) => (
   </fieldset>
 )
 
-function buildWhatsAppUrl(text) {
-  return `https://wa.me/919166660755?text=${encodeURIComponent(text)}`
-}
-
 export function HospitalLeaseSale() {
   const [submitState, setSubmitState] = useState(null)
   const {
     register,
     handleSubmit,
     watch,
-    getValues,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(hospitalSchema),
@@ -84,45 +80,38 @@ export function HospitalLeaseSale() {
 
   const onSubmit = async (v) => {
     setSubmitState(null)
-    try {
-      const intentMap = {
-        'Lease a hospital': 'Lease',
-        'Sell a hospital': 'Sale',
-        'Explore both options': 'Both',
-      }
-      const response = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'property',
-          name: v.name,
-          phone: v.phone,
-          email: v.email,
-          intent: intentMap[v.intent] || 'Both',
-          propertyType: v.propertyType || 'Hospital building',
-          city: v.city,
-          bedCapacity: v.beds || '',
-          builtArea: v.builtArea || '',
-          floors: v.floors || '',
-          construction: v.construction || '',
-          equipment: v.equipment || '',
-          departments: v.departments || '',
-          revenue: v.patientLoad || '',
-          expectedValue: v.value || '',
-          empanelments: v.empanelments || '',
-          media: v.media || 'Not available',
-        }),
-      })
-      if (!response.ok) throw new Error('fallback')
+    const intentMap = {
+      'Lease a hospital': 'Lease',
+      'Sell a hospital': 'Sale',
+      'Explore both options': 'Both',
+    }
+    const result = await submitEnquiry('property', {
+      name: v.name,
+      phone: v.phone,
+      email: v.email,
+      organisation: v.organisation || '',
+      intent: intentMap[v.intent] || v.intent || 'Both',
+      propertyType: v.propertyType || 'Hospital building',
+      city: v.city,
+      area: v.area || '',
+      bedCapacity: v.beds || '',
+      builtArea: v.builtArea || '',
+      floors: v.floors || '',
+      construction: v.construction || '',
+      ot: v.ot || '',
+      icu: v.icu || '',
+      wards: v.wards || '',
+      equipment: v.equipment || '',
+      departments: v.departments || '',
+      revenue: v.patientLoad || '',
+      expectedValue: v.value || '',
+      empanelments: v.empanelments || '',
+      media: v.media || 'Not available',
+    })
+    if (result.status === 'ok') {
       setSubmitState({ ok: true })
-    } catch {
-      const vNow = getValues()
-      setSubmitState({
-        fallback: true,
-        waUrl: buildWhatsAppUrl(
-          `Hello Medital Placement, confidential hospital lease/sale enquiry (${vNow.intent} - ${vNow.propertyType} in ${vNow.city}). Contact: ${vNow.name}, ${vNow.phone}, ${vNow.email}.`
-        ),
-      })
+    } else {
+      setSubmitState({ fallback: true, waUrl: result.waUrl, mailUrl: result.mailUrl })
     }
   }
 
@@ -352,41 +341,29 @@ export function MedicalEquipment() {
   const {
     register,
     handleSubmit,
-    getValues,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(equipmentSchema) })
 
   const onSubmit = async (v) => {
     setSubmitState(null)
-    try {
-      const response = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'equipment',
-          name: v.contact,
-          phone: v.phone || '0000000000',
-          email: v.email,
-          side: v.side,
-          category: v.category,
-          equipmentName: v.name,
-          condition: v.condition,
-          quantity: Number(v.quantity) || 1,
-          city: v.city,
-          priceRange: v.price || 'To discuss',
-          details: v.notes || '',
-        }),
-      })
-      if (!response.ok) throw new Error('fallback')
+    const result = await submitEnquiry('equipment', {
+      name: v.contact,
+      phone: v.phone || 'Not provided',
+      email: v.email,
+      side: v.side,
+      category: v.category,
+      equipmentName: v.name,
+      model: v.model || '',
+      condition: v.condition,
+      quantity: Number(v.quantity) || 1,
+      city: v.city,
+      priceRange: v.price || 'To discuss',
+      details: v.notes || '',
+    })
+    if (result.status === 'ok') {
       setSubmitState({ ok: true })
-    } catch {
-      const vNow = getValues()
-      setSubmitState({
-        fallback: true,
-        waUrl: buildWhatsAppUrl(
-          `Hello Medital Placement, Medical Equipment enquiry (${vNow.side} - ${vNow.category}: ${vNow.name}, ${vNow.condition}, City: ${vNow.city}). Contact: ${vNow.contact}, ${vNow.email}.`
-        ),
-      })
+    } else {
+      setSubmitState({ fallback: true, waUrl: result.waUrl, mailUrl: result.mailUrl })
     }
   }
 

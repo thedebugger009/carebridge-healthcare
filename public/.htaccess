@@ -1,10 +1,26 @@
+AddDefaultCharset UTF-8
+
+<IfModule mod_mime.c>
+  AddType application/xml .xml
+  AddType text/plain .txt
+  AddCharset utf-8 .xml .txt .html .css .js
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Allow direct access to existing files, directories, robots.txt, sitemap.xml, and API routes
+  # Canonicalize www to apex domain matching sitemap.xml
+  RewriteCond %{HTTP_HOST} ^www\.meditalplacement\.com$ [NC]
+  RewriteRule ^(.*)$ https://meditalplacement.com/$1 [R=301,L]
+
+  # Serve sitemap.xml, robots.txt, index.html, and API routes directly
+  RewriteRule ^sitemap\.xml$ - [L]
+  RewriteRule ^robots\.txt$ - [L]
   RewriteRule ^index\.html$ - [L]
   RewriteRule ^api/ - [L]
+
+  # Allow direct access to existing files and directories
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
@@ -20,13 +36,14 @@
 </IfModule>
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json image/svg+xml
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml application/xml text/css application/javascript application/json image/svg+xml
 </IfModule>
 
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType application/xml "access plus 1 hour"
+  ExpiresByType text/xml "access plus 1 hour"
   ExpiresByType text/plain "access plus 1 hour"
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"

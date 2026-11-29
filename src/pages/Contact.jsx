@@ -12,6 +12,7 @@ import {
   PhoneCall,
   ShieldCheck,
 } from 'lucide-react'
+import { submitEnquiry } from '../lib/enquiry'
 import {
   Badge,
   Button,
@@ -111,19 +112,10 @@ const Select = ({ label, name, register, errors, children }) => (
   </SelectField>
 )
 
-function formatWhatsAppMessage(type, values) {
-  const label = tabs.find((t) => t[0] === type)?.[1] || 'Healthcare Enquiry'
-  const lines = Object.entries(values)
-    .filter(([k, v]) => k !== 'website' && v !== undefined && String(v).trim() !== '')
-    .map(([k, v]) => `${k}: ${v}`)
-  return `Hello Medital Placement (${label}),\n${lines.join('\n')}`
-}
-
 function EnquiryForm({ type, prefillJob }) {
   const {
     register,
     handleSubmit,
-    getValues,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schemas[type]),
@@ -136,40 +128,13 @@ function EnquiryForm({ type, prefillJob }) {
 
   const submit = async (values) => {
     setStatus(null)
-    try {
-      const response = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, type }),
-      })
-      const data = await response.json().catch(() => ({}))
-      if (!response.ok) {
-        if (response.status === 404 || response.status === 405 || response.status === 503) {
-          throw new Error('STATIC_FALLBACK')
-        }
-        throw new Error(data.error || 'We could not send your enquiry.')
-      }
+    const result = await submitEnquiry(type, values)
+    if (result.status === 'ok') {
       setStatus({ ok: true })
-    } catch (error) {
-      if (error.message === 'STATIC_FALLBACK' || error instanceof TypeError) {
-        const current = getValues()
-        const msg = formatWhatsAppMessage(type, current)
-        setStatus({
-          fallback: true,
-          waUrl: `https://wa.me/919166660755?text=${encodeURIComponent(msg)}`,
-          mailUrl: `mailto:meditalplacement@gmail.com?subject=${encodeURIComponent(
-            `Medital Placement: ${tabs.find((t) => t[0] === type)?.[1]}`
-          )}&body=${encodeURIComponent(msg)}`,
-        })
-      } else {
-        const current = getValues()
-        const msg = formatWhatsAppMessage(type, current)
-        setStatus({
-          ok: false,
-          message: error.message || 'We could not send your enquiry.',
-          waUrl: `https://wa.me/919166660755?text=${encodeURIComponent(msg)}`,
-        })
-      }
+    } else if (result.status === 'fallback') {
+      setStatus({ fallback: true, waUrl: result.waUrl, mailUrl: result.mailUrl })
+    } else {
+      setStatus({ ok: false, message: result.message, waUrl: result.waUrl })
     }
   }
 

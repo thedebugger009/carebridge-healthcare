@@ -41,3 +41,12 @@ npm run build
    - Confirm `https://yourdomain.com/robots.txt` and `https://yourdomain.com/sitemap.xml` load properly.
    - Open deep routes directly (e.g., `/blog`, `/jobs/cardiology-mumbai`, `/hospital-lease-sale`) to verify `.htaccess` SPA routing returns HTTP 200.
    - Submit your `https://yourdomain.com/sitemap.xml` in Google Search Console.
+
+## EmailJS Setup (2 Free Templates for All 4 Forms)
+
+Add these public-safe variables to `.env` (locally) and your Hostinger/GitHub build environment variables (never put your EmailJS Private Key in `VITE_` variables):
+
+- `VITE_EMAILJS_SERVICE_ID`
+- `VITE_EMAILJS_PUBLIC_KEY`
+- `VITE_EMAILJS_TEMPLATE_RECRUITMENT` (Template 1 — handles For Doctors & Hospital Hiring forms)
+- `VITE_EMAILJS_TEMPLATE_ASSETS` (Template 2 — handles Sell/Lease Hospital & Medical Equipment forms)
