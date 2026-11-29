@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
-Sitemap: https://carebridge-healthcare.vercel.app/sitemap.xml
+Sitemap: https://meditalplacement.com/sitemap.xml

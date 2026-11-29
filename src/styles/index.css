@@ -1,21 +1,72 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 @layer base {
-  html { scroll-behavior: smooth; }
-  body { @apply min-w-0 bg-ivory text-charcoal font-sans antialiased; }
-  h1,h2,h3 { @apply font-serif; }
-  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-  :focus-visible { @apply outline-none ring-2 ring-amber ring-offset-2 ring-offset-ivory; }
-  ::selection { @apply bg-amber/40 text-charcoal; }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-w-0 bg-porcelain text-ink font-sans antialiased overflow-x-hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif tracking-tight;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-medical-teal ring-offset-2 ring-offset-porcelain;
+  }
+
+  ::selection {
+    @apply bg-medical-teal/20 text-ink;
+  }
 }
+
 @layer components {
-  .eyebrow { @apply text-xs font-bold uppercase tracking-[.16em] text-forest; }
-  .nav-link { @apply relative py-2 text-sm font-medium text-charcoal transition-colors duration-200 hover:text-forest focus-visible:text-forest; }
-  .nav-link::after { content:''; @apply absolute bottom-0 left-0 h-px w-0 bg-amber transition-all duration-200; }
-  .nav-link:hover::after, .nav-link.active::after, .nav-link[aria-current="page"]::after { @apply w-full; }
-  .field { @apply w-full border border-[#C8D0C9] bg-white px-4 py-3 text-base outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#737A75] focus:border-forest focus:ring-2 focus:ring-forest/15; }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-medical-teal;
+  }
+
+  .nav-link {
+    @apply relative py-2 text-sm font-medium text-ink/90 transition-colors duration-200 hover:text-clinical focus-visible:text-clinical;
+  }
+
+  .nav-link::after {
+    content: '';
+    @apply absolute bottom-0 left-0 h-0.5 w-0 rounded-full bg-warm-amber transition-all duration-200;
+  }
+
+  .nav-link:hover::after,
+  .nav-link.active::after,
+  .nav-link[aria-current='page']::after {
+    @apply w-full;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line bg-white px-4 py-3 text-base text-ink outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[#7B8E9B] focus:border-clinical focus:ring-2 focus:ring-clinical/15;
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
